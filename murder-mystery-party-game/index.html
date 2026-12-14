@@ -269,22 +269,22 @@ ol.nums li::before{content:counter(n);position:absolute;left:0;top:.02em;width:1
 .sm{font-size:.9em}
 
 /* decorations */
-.sign{--fs:16.5pt}
+.sign{--fs:20pt}
 .sg{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:.55em}
 .sg .emb{width:2.9in;height:2.9in;color:var(--teal);margin-bottom:.4em}
 .sg .fan{width:4.4in;color:var(--gold)}
-.sg .k{font:700 .95em "Josefin Sans",sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--teal)}
-.sg .k2{font:600 1.2em "Josefin Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.sg .k{font:700 .95em/1.4 "Josefin Sans",sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--teal)}
+.sg .k2{font:600 1.2em/1.35 "Josefin Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .sg .big{font:400 5.6em/1 "Limelight",serif}
 .sg .big.m{font-size:4.6em}
 .sg .mid{font:400 2.6em/1.1 "Limelight",serif;color:var(--teal)}
 .sg .pw{font:700 .9em "Josefin Sans",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
 .sg .pwq{font:italic 600 1.9em "Lora",serif}
-.menu{width:80%;text-align:left;margin-top:.4em}
+.menu{width:90%;text-align:left;margin-top:.4em}
 .menu p{display:flex;align-items:baseline;gap:.6em;margin:0 0 .55em;border-bottom:.6pt dotted #888;padding-bottom:.3em}
-.menu b{font:400 1.5em "Limelight",serif}
-.menu em{margin-left:auto;font-size:.88em}
-.half.sign{--fs:15pt}
+.menu b{font:400 1.3em "Limelight",serif;white-space:nowrap}
+.menu em{margin-left:auto;font-size:.8em;text-align:right}
+.half.sign{--fs:18pt}
 .sheet.tape{padding:.34in 0 0;display:flex;flex-direction:column;gap:.34in}
 .tp{height:1.7in;border-top:9pt solid var(--ink);border-bottom:9pt solid var(--ink);display:flex;align-items:center;justify-content:space-around;font:700 16.5pt "Josefin Sans",sans-serif;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap;padding-top:.05in}
 .tp i{width:.2in;height:.2in;border:2.4pt solid var(--ink);transform:rotate(45deg)}
@@ -1058,7 +1058,7 @@ E.decor = function (st) {
   out.push(sign('s2', `${FAN}<div class="k">Members only</div><div class="big m">${V('[[Knock twice||Invitations, please]]')}</div>${DIV}<div class="pw">${V('[[Tonight\'s password||Tonight\'s greeting]]')}</div><div class="pwq">${V('"The heron flies at midnight"')}</div>`));
   out.push(sign('s3', `${FAN}<div class="k">Fifth anniversary gala</div><div class="big m">Billie Lark</div><div class="k2">and the Jo Bellamy Band</div>${DIV}<div class="k">Featuring the hit song</div><div class="mid">Blue Heron Blues</div><div class="k">Dancing until late</div>`));
   out.push(sign('s4', `${FAN}<div class="big m">${V('[[The Bar||Soda Fountain]]')}</div>${DIV}<div class="menu">${menu.map(([a, b]) => `<p><b>${esc(typo(a))}</b><em>${esc(b)}</em></p>`).join('')}</div>`));
-  out.push(sign('s5', `${FAN}<div class="k">${V('[[High stakes. Low voices.||Tonight: the silver cup rummy tournament]]')}</div><div class="big">Card<br>Room</div>${DIV}<div class="k">Dealer: Lou Marchetti</div>`));
+  out.push(sign('s5', `${FAN}<div class="k">${V('[[High stakes. Low voices.||The silver cup tournament]]')}</div><div class="big">Card<br>Room</div>${DIV}<div class="k">Dealer: Lou Marchetti</div>`));
   out.push(`<div class="sheet two sg2"><div class="half unit top sign">${frame}<div class="fit"><div class="sg"><div class="k">Coats, hats and secrets</div><div class="big m">Cloakroom</div></div></div></div><div class="cut"><span>cut here</span></div><div class="half unit bot sign">${frame}<div class="fit"><div class="sg"><div class="k">Local and long distance</div><div class="big m">Telephone</div></div></div></div></div>`);
   out.push(sign('s7', `${FAN}<div class="k">By order of the police</div><div class="big">Evidence</div>${DIV}<div class="k2">Look. Read. Take notes.</div><div class="k">Leave every card on this table.</div>`));
   out.push(`<div class="sheet tape">${[0, 1, 2, 3].map(() => `<div class="tp"><span>Police line</span><i></i><span>Do not cross</span><i></i><span>Police line</span></div>`).join('')}<p class="tpn">Cut into strips and tape them across a doorway. That door is now Lucky's office.</p></div>`);
