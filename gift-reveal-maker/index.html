@@ -42,7 +42,7 @@ input[type=text],textarea{width:100%;font:inherit;padding:11px 12px;border:2px s
 <header><h1>Gift Reveal Game Maker</h1><p>Turn any gift into a three-puzzle adventure. Type it in, print it, hand over the envelope.</p></header>
 <div class="wrap">
  <div class="panel"><h2>1. Tell us about the gift</h2>
-  <label>Who is it for? <small>first name</small></label><input type="text" id="who" maxlength="18" placeholder="Bailey">
+  <label>Who is it for? <small>one name or several</small></label><input type="text" id="who" maxlength="60" placeholder="Bailey">
   <label>From <small>optional</small></label><input type="text" id="from" maxlength="24" placeholder="Mom and Dad">
   <label>The secret message <small>what they decode at the end, up to 60 characters</small></label><textarea id="msg" maxlength="60" placeholder="Look inside the dryer"></textarea>
   <div class="ideas" id="ideas"></div><div class="warn" id="warn"></div>
@@ -89,12 +89,12 @@ function build(){
   const key=d1+d2+d3; if(d1<1||d1>9||d3<1||d3>9||key<4||key>25||mv.length<want||pos===start||(!easy&&rows.filter(x=>x.st===mine).length<2)) continue;
   G={who,from,msg,easy,rows,mine,d1,q1,how1,n,nums,start,mv,d2,end:pos,f,cols,d3,q3,how3,key}; break }
  return G }
-function sheet(n,title,inner,tag){return `<div class="sheet"><div class="top"><span>${title}</span><b>${tag||('Page '+n+' of 5')}</b></div>${inner}<div class="foot"><span>Gift Reveal Game</span><span>${tag?'For the gift giver':'For '+esc(G.who)}</span></div></div>`}
+function sheet(n,title,inner,tag){return `<div class="sheet"><div class="top"><span>${title}</span><b>${tag||('Page '+n+' of 5')}</b></div>${inner}<div class="foot"><span>Gift Reveal Game</span><span>${tag?'For the gift giver':esc(G.who.length<=34?'For '+G.who:(/[,&+\/]|\band\b/i.test(G.who)?'For all of you':'For '+G.who.slice(0,33)+'…'))}</span></div></div>`}
 let G;
 function render(){ document.body.className=ST.occ; G=build(); if(!G) return; const cs=getComputedStyle(document.body), c={a:cs.getPropertyValue('--a').trim(),b:cs.getPropertyValue('--b').trim(),g:cs.getPropertyValue('--g').trim(),ink:'#1d1d1b'};
  const ans=l=>`<div class="ans">${l} <i></i></div>`, shift=G.key%26, A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
  const P=[];
- P.push(sheet(1,'Top secret delivery',`<div class="kick">A special delivery for</div><h3 style="font-size:44pt">${esc(G.who)}</h3>
+ P.push(sheet(1,'Top secret delivery',`<div class="kick">A special delivery for</div><h3 id="cvname" style="overflow-wrap:anywhere;font-size:${G.who.length<=18?44:G.who.length<=28?28:G.who.length<=42?23:19}pt">${esc(G.who)}</h3>
   <p style="font-size:14pt;margin-top:.16in">A surprise addressed to you has passed through <b>${DEPOT[ST.occ]}</b>, and the message that came with it got scrambled on the way.</p>
   <div class="box" style="margin:.12in 0"><p style="margin:0 0 .06in"><b>Your mission:</b></p><p style="margin:.04in 0">1. Solve the three puzzles on the next pages. Each one gives you a number.</p><p style="margin:.04in 0">2. Add the three numbers together. That is your <b>KEY</b>.</p><p style="margin:.04in 0">3. Use the KEY on the last page to unscramble the secret message.</p></div>
   <p>You will need a pencil. Stuck? Ask the person who gave you this envelope for a hint. They have the answers, and they have promised not to gloat.</p>
@@ -123,7 +123,7 @@ function render(){ document.body.className=ST.occ; G=build(); if(!G) return; con
   <div class="box" style="margin-top:.12in"><b>The message:</b> <span class="mono" style="font-size:14pt">${esc(G.msg)}</span></div>
   <p style="font-size:10.5pt;margin-top:.1in"><b>Hints you can give.</b> Puzzle 1: "Read the question again, slowly." Puzzle 2: "Put your finger on the gold house and move it once for each arrow." Puzzle 3: "Cross each one off as you count." Decoder: "Box ${shift+1} gets the letter A."</p>
   <p style="font-size:10.5pt"><b>Decoder check</b> (coded → real): <span class="mono" style="font-size:9.5pt">${map.join('  ')}</span></p>
-  <div class="cut"></div><div class="env"><div class="kick">Tape this to the envelope</div><div style="font-family:Playfair,Georgia,serif;font-weight:900;font-size:26pt;color:${c.b};margin:.04in 0">Top secret. For ${esc(G.who)} only.</div><div style="font-size:12pt">Do not open until you are told. Pencil required.</div></div>`,'Answer key'));
+  <div class="cut"></div><div class="env"><div class="kick">Tape this to the envelope</div><div style="font-family:Playfair,Georgia,serif;font-weight:900;font-size:${G.who.length<=18?26:G.who.length<=28?19:G.who.length<=42?15:12.5}pt;${G.who.length>18?'line-height:1.15;':''}overflow-wrap:anywhere;color:${c.b};margin:.04in 0" id="envname">Top secret. For ${esc(G.who)} only.</div><div style="font-size:12pt">Do not open until you are told. Pencil required.</div></div>`,'Answer key'));
  $('#prev').innerHTML=P.map(p=>`<div class="scale">${p}</div>`).join(''); fit();
  try{localStorage.setItem('giftReveal1',JSON.stringify({ST,who:$('#who').value,from:$('#from').value,msg:$('#msg').value}))}catch(e){}
  window.__G=G }
