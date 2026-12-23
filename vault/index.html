@@ -55,7 +55,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
 const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ', $=s=>document.querySelector(s);
 function hash(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 const ub=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return decodeURIComponent(escape(atob(s)))};
-let P=null; try{ const h=decodeURIComponent(location.hash.slice(1)).split('.'); if(h[0]==='1'&&h.length>=4&&/^[2-6][rf][cba]$/.test(h[1])){ P={n:+h[1][0],rev:h[1][1]==='r',occ:h[1][2],coded:ub(h[2]),chk:h[3],who:h[4]?ub(h[4]).slice(0,24):''} } }catch(e){P=null}
+let P=null; try{ let raw=location.hash.slice(1); try{ raw=decodeURIComponent(raw) }catch(e){}
+ if(raw[0]==='1'){ const h=raw.split('.'); if(h.length>=4&&/^[2-6][rf][cba]$/.test(h[1])) P={n:+h[1][0],rev:h[1][1]==='r',occ:h[1][2],coded:ub(h[2]),chk:h[3],who:h[4]?ub(h[4]).slice(0,24):''} }
+ else if(raw[0]==='2'){ const h=raw.replace(/ /g,'+').split('/'), f=(h[1]||'').toUpperCase(), UN={P:'.',C:',',E:'!',Q:'?',A:"'",N:'&'};
+  if(h.length>=4&&/^[2-6][RF][CBA]$/.test(f)&&/^[A-Z0-9+.\-]+$/i.test(h[2])){ const nm=h[4]||'';
+   P={n:+f[0],rev:f[1]==='R',occ:f[2].toLowerCase(),coded:h[2].toUpperCase().replace(/\.([PCEQAN])/g,(m,c)=>UN[c]).replace(/\+/g,' '),chk:h[3].toLowerCase(),who:nm[0]==='_'?ub(nm.slice(1)).slice(0,24):(nm?nm[0].toUpperCase()+nm.slice(1).toLowerCase():'')} } }
+}catch(e){P=null}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function dec(d){ let j=0, out=[...P.coded].map(ch=>{ if(!/[A-Z]/.test(ch)) return ch; const k=d[j%P.n]; j++; return A[(A.indexOf(ch)-k+26)%26] }).join(''); if(P.rev) out=[...out].reverse().join(''); return out }
 let cur=[], bad=0, locked=0, timer=null;

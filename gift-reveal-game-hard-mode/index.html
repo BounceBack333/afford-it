@@ -45,7 +45,7 @@ input[type=text],textarea{width:100%;font:inherit;padding:11px 12px;border:2px s
 .sheet table.lg{width:auto;margin:.04in auto 0} .lg th{font-size:8pt;letter-spacing:.02em;text-align:center;padding:.04in .03in;line-height:1.12;text-transform:none;font-weight:600;width:.6in} .lg td{height:.34in;width:.6in;padding:0} .lg td.nm{font-weight:700;font-size:11.5pt;padding:0 .1in;width:1.05in;background:var(--paper)} .lg td.nm.st{font-size:9pt;font-weight:600;line-height:1.1} .lg .sep{border-left:3.5px solid var(--ink)} .lg tr.tsep td{border-top:3.5px solid var(--ink)} .lg .x,.lg tr.tsep td.x{border:0;background:none} .lg td.x span{display:block;font-size:9pt;color:#555;text-align:center;line-height:1.3;padding-top:.06in}
 .lg.n5 td{height:.275in;width:.52in} .lg.n5 th{width:.52in;font-size:7.5pt} .lg.n5 td.nm{font-size:10.5pt} .lg.n5 td.nm.st{font-size:8.5pt}
 .goto{font-family:Inter,"Segoe UI",Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:0;font-size:9.5pt;color:#555}
-.vrow{display:flex;gap:.2in;align-items:flex-start} .vrow>div:first-child{flex:1} .qr{flex:none;width:1.5in;text-align:center} .qr svg{width:1.5in;height:1.5in;display:block} .qr span{display:block;font-family:Oswald,Arial Narrow,sans-serif;font-weight:700;letter-spacing:.12em;font-size:8pt;color:var(--a);margin-top:.03in;line-height:1.25}
+.vrow{display:flex;gap:.2in;align-items:flex-start} .vrow>div:first-child{flex:1} .qr{flex:none;width:1.75in;text-align:center} .qr svg{width:1.75in;height:1.75in;display:block} .qr span{display:block;font-family:Oswald,Arial Narrow,sans-serif;font-weight:700;letter-spacing:.12em;font-size:8pt;color:var(--a);margin-top:.03in;line-height:1.25}
 .sheet table.dec{width:100%;margin:.05in 0 .08in;table-layout:fixed} .sheet .dec td,.sheet .dec th{border:1px solid #9a968a;padding:.014in 0;text-align:center;font-family:"Courier New",monospace;font-weight:700;font-size:8.8pt;letter-spacing:0;text-transform:none} .sheet .dec th{background:var(--b);color:#fff} .sheet .dec .c0{width:.6in;font-family:Oswald,Arial Narrow,sans-serif;font-weight:600;font-size:7pt;letter-spacing:.05em;background:var(--g);color:var(--ink)} .sheet .dec th.c0{background:var(--ink);color:#fff}
 .code.xs{gap:.09in .2in} .code.xs .ltr{width:.27in} .code.xs .ltr b{font-size:13pt} .code.xs .ltr i{height:.27in} .code.xs .ltr u{font-size:7.5pt}
 .code.xxs{gap:.07in .16in} .code.xxs .word{gap:.035in;row-gap:.07in} .code.xxs .ltr{width:.205in} .code.xxs .ltr b{font-size:11pt} .code.xxs .ltr i{height:.215in;border-width:1.5px;border-radius:4px} .code.xxs .ltr u{font-size:7pt}
@@ -2473,7 +2473,7 @@ function genNono(r){ const dg=1+Math.floor(r()*9), rows=GLYPH[dg].split('|');
 /* ---------- build ---------- */
 const VAULT='https://bounceback333.github.io/afford-it/vault/';
 const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-function qrSvg(text){ const q=qrcode(0,'M'); q.addData(text,'Byte'); q.make(); const n=q.getModuleCount(); let d=''; for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) d+=`M${c+4},${r+4}h1v1h-1z`; return `<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" data-n="${n}"><rect width="${n+8}" height="${n+8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>` }
+function qrSvg(segs){ let q,n,ec; for(ec of ['M','L']){ q=qrcode(0,ec); segs.forEach(s=>q.addData(s[0],s[1])); q.make(); n=q.getModuleCount(); if(n<=41) break } let d=''; for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) d+=`M${c+4},${r+4}h1v1h-1z`; return `<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" data-n="${n}" data-ec="${ec}"><rect width="${n+8}" height="${n+8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>` }
 let CACHE={};
 function build(){
  const who=($('#who').value.trim()||'Bailey'), from=$('#from').value.trim(), raw=($('#msg').value.trim()||'Look inside the dryer');
@@ -2488,8 +2488,10 @@ function build(){
  const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ', rev=ST.lvl==='expert', plain=rev?[...msg].reverse().join(''):msg; let j=0;
  const enc=[...plain].map(ch=>{ if(!/[A-Z]/.test(ch)) return {ch,p:1}; const k=j%Z.dig.length; j++; return {ch:A[(A.indexOf(ch)+Z.dig[k])%26],real:ch,k:k+1} });
  const coded=enc.map(e=>e.ch).join('');
- const url=VAULT+'#'+['1',Z.dig.length+(rev?'r':'f')+ST.occ[0],b64u(coded),hash('grv1|'+msg).toString(36),b64u(who.length>12?who.split(' ')[0].slice(0,12):who)].join('.');
- return Object.assign({who,from,msg,plain,rev,lvl:ST.lvl,L,enc,coded,url},Z) }
+ const nm=who.length>12?who.split(' ')[0].slice(0,12):who, plainNm=/^[A-Z][a-z]*$/.test(nm), PK={' ':'+','.':'.P',',':'.C','!':'.E','?':'.Q',"'":'.A','&':'.N'};
+ const head='2/'+Z.dig.length+(rev?'R':'F')+ST.occ[0].toUpperCase()+'/'+coded.replace(/[ .,!?'&]/g,c=>PK[c])+'/'+hash('grv1|'+msg).toString(36).toUpperCase()+'/'+(plainNm?nm.toUpperCase():'');
+ const segs=[[VAULT+'#','Byte'],[head,'Alphanumeric']].concat(plainNm?[]:[['_'+b64u(nm),'Byte']]), url=segs.map(s=>s[0]).join('');
+ return Object.assign({who,from,msg,plain,rev,lvl:ST.lvl,L,enc,coded,url,segs},Z) }
 let G;
 function sheet(n,title,inner,tag){const T=G.L.pz+2; return `<div class="sheet" data-pg="${tag?tag:n}"><div class="top"><span>${title}</span><b>${tag||('Page '+n+' of '+T)}</b></div>${inner}<div class="foot"><span>Gift Reveal Game · ${G.L.name} mode</span><span>${tag?'For the gift giver. Keep this page.':'For '+esc(G.who)}</span></div></div>`}
 function render(){ document.body.className=ST.occ; G=build(); if(!G) return; const cs=getComputedStyle(document.body), c={a:cs.getPropertyValue('--a').trim(),b:cs.getPropertyValue('--b').trim(),g:cs.getPropertyValue('--g').trim(),ink:'#1d1d1b'};
@@ -2527,7 +2529,7 @@ function render(){ document.body.className=ST.occ; G=build(); if(!G) return; con
  const nl=G.msg.replace(/[^A-Z]/g,'').length;
  P.push(sheet(L.pz+2,'The vault',`<div class="vrow"><div><div class="kick">The last step</div><h3>Open the vault</h3>
   <div class="combo">YOUR COMBINATION ${G.dig.map((_,i)=>`<i data-n="${i+1}"></i>`).join('')}</div>
-  <p style="font-size:11.5pt" id="ways">${QR?'<b>Two ways in.</b> Scan the code and enter your combination. If it is right, the vault opens on your phone and shows the message. Or decode the message by hand with the table below.':'Tell the gift giver your combination. If they say the vault is open, decode the message by hand with the table below.'}</p></div>${QR?`<div class="qr" id="qrbox">${qrSvg(G.url)}<span>SCAN TO OPEN<br>THE VAULT</span></div>`:''}</div>
+  <p style="font-size:11.5pt" id="ways">${QR?'<b>Two ways in.</b> Scan the code and enter your combination. If it is right, the vault opens on your phone and shows the message. Or decode the message by hand with the table below.':'Tell the gift giver your combination. If they say the vault is open, decode the message by hand with the table below.'}</p></div>${QR?`<div class="qr" id="qrbox">${qrSvg(G.segs)}<span>SCAN TO OPEN<br>THE VAULT</span></div>`:''}</div>
   <p style="font-size:10.5pt;margin:.04in 0" id="how"><b>To decode by hand:</b> under each coded letter is a small number from 1 to ${N}. It says which digit of your combination to use. Go to the row for that digit, find the coded letter along the top, and read the real letter below it. With digit 3, coded <b class="mono">E</b> is really <b class="mono">B</b>.</p>
   <table class="dec"><tr><th class="c0">CODED</th>${[...A].map(l=>`<th>${l}</th>`).join('')}</tr>${[1,2,3,4,5,6,7,8,9].map(d=>`<tr><td class="c0">DIGIT ${d}</td>${[...A].map((l,i)=>`<td>${A[(i-d+26)%26]}</td>`).join('')}</tr>`).join('')}</table>
   <div class="code ${(nl>50||words.some(w=>w.length>19))?'xxs':nl>38?'xs':nl>24?'sm':''}">${wh}</div>
