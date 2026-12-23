@@ -58,8 +58,8 @@ const ub=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; 
 let P=null; try{ let raw=location.hash.slice(1); try{ raw=decodeURIComponent(raw) }catch(e){}
  if(raw[0]==='1'){ const h=raw.split('.'); if(h.length>=4&&/^[2-6][rf][cba]$/.test(h[1])) P={n:+h[1][0],rev:h[1][1]==='r',occ:h[1][2],coded:ub(h[2]),chk:h[3],who:h[4]?ub(h[4]).slice(0,24):''} }
  else if(raw[0]==='2'){ const h=raw.replace(/ /g,'+').split('/'), f=(h[1]||'').toUpperCase(), UN={P:'.',C:',',E:'!',Q:'?',A:"'",N:'&'};
-  if(h.length>=4&&/^[2-6][RF][CBA]$/.test(f)&&/^[A-Z0-9+.\-]+$/i.test(h[2])){ const nm=h[4]||'';
-   P={n:+f[0],rev:f[1]==='R',occ:f[2].toLowerCase(),coded:h[2].toUpperCase().replace(/\.([PCEQAN])/g,(m,c)=>UN[c]).replace(/\+/g,' '),chk:h[3].toLowerCase(),who:nm[0]==='_'?ub(nm.slice(1)).slice(0,24):(nm?nm[0].toUpperCase()+nm.slice(1).toLowerCase():'')} } }
+  if(h.length>=4&&/^[2-6][RF][CBA]T?$/.test(f)&&/^[A-Z0-9+.\-]+$/i.test(h[2])){ const nm=h[4]||'';
+   P={n:+f[0],rev:f[1]==='R',occ:f[2].toLowerCase(),team:f[3]==='T',coded:h[2].toUpperCase().replace(/\.([PCEQAN])/g,(m,c)=>UN[c]).replace(/\+/g,' '),chk:h[3].toLowerCase(),who:nm[0]==='_'?ub(nm.slice(1)).slice(0,24):(nm?nm[0].toUpperCase()+nm.slice(1).toLowerCase():'')} } }
 }catch(e){P=null}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function dec(d){ let j=0, out=[...P.coded].map(ch=>{ if(!/[A-Z]/.test(ch)) return ch; const k=d[j%P.n]; j++; return A[(A.indexOf(ch)-k+26)%26] }).join(''); if(P.rev) out=[...out].reverse().join(''); return out }
@@ -75,12 +75,12 @@ function tryOpen(){ if(cur.length!==P.n||locked>0) return; const m=dec(cur);
  draw() }
 function win(m){ const combo=cur.slice(); $('#wheel').style.transform='rotate(540deg)'; say('Click.',false); $('#go').disabled=true;
  setTimeout(()=>{ $('#door').style.transform='scale(1.6)'; $('#door').style.opacity='0' },850);
- setTimeout(()=>{ document.getElementById('app').classList.add('opened'); $('#oh').textContent=P.who?('Well done, '+P.who+'.'):'You cracked it.'; $('#cb').textContent='COMBINATION '+combo.join(' · '); const e=$('#msg'); if(m.length>30) e.classList.add('long'); let i=0; const t=setInterval(()=>{ i++; e.textContent=m.slice(0,i); if(i>=m.length) clearInterval(t) },45); confetti(); scrollTo(0,0) },1450) }
+ setTimeout(()=>{ document.getElementById('app').classList.add('opened'); $('#oh').textContent=P.team?'Well done, team.':(P.who?('Well done, '+P.who+'.'):'You cracked it.'); $('#cb').textContent='COMBINATION '+combo.join(' · '); const e=$('#msg'); if(m.length>30) e.classList.add('long'); let i=0; const t=setInterval(()=>{ i++; e.textContent=m.slice(0,i); if(i>=m.length) clearInterval(t) },45); confetti(); scrollTo(0,0) },1450) }
 function confetti(){ if(matchMedia('(prefers-reduced-motion:reduce)').matches) return; const cv=$('#cv'), x=cv.getContext('2d'), W=cv.width=innerWidth, H=cv.height=innerHeight, cs=getComputedStyle(document.body), col=[cs.getPropertyValue('--g').trim(),cs.getPropertyValue('--a').trim(),'#ffffff',cs.getPropertyValue('--b').trim()||'#1c5fa8'];
  const ps=[...Array(120)].map(()=>({x:Math.random()*W,y:-20-Math.random()*H*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:4+Math.random()*6,c:col[Math.floor(Math.random()*col.length)],a:Math.random()*6,va:(Math.random()-.5)*.3})); const t0=performance.now();
  (function step(t){ x.clearRect(0,0,W,H); for(const p of ps){ p.x+=p.vx; p.y+=p.vy; p.a+=p.va; x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle=p.c; x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6); x.restore() } if(t-t0<5200) requestAnimationFrame(step); else x.clearRect(0,0,W,H) })(t0) }
 if(!P){ $('#lock').innerHTML='<div class="k">Gift Reveal Game · Hard Mode</div><h1>The vault</h1><p class="sub" style="margin-top:14px">This vault link is incomplete. Scan the code on the last page of your game again.</p>' }
-else{ document.body.className=P.occ; $('#who').innerHTML=(P.who?'For <b>'+esc(P.who)+'</b>. ':'')+'Enter your '+P.n+'-digit combination.';
+else{ document.body.className=P.occ; $('#who').innerHTML=(P.team?'For <b>the whole team</b>. ':(P.who?'For <b>'+esc(P.who)+'</b>. ':''))+'Enter your '+P.n+'-digit combination.';
  $('#pad').innerHTML=['1','2','3','4','5','6','7','8','9','c','0','x'].map(v=>`<button data-v="${v}" class="${v==='c'||v==='x'?'x':''}" aria-label="${v==='c'?'Clear':v==='x'?'Delete':v}">${v==='c'?'CLEAR':v==='x'?'⌫':v}</button>`).join('');
  document.querySelectorAll('#pad button').forEach(b=>b.addEventListener('click',()=>press(b.dataset.v))); $('#go').addEventListener('click',tryOpen);
  addEventListener('keydown',e=>{ if(/^[0-9]$/.test(e.key)) press(e.key); else if(e.key==='Backspace') press('x'); else if(e.key==='Enter') tryOpen() }); draw() }
