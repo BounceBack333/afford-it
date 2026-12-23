@@ -42,6 +42,9 @@ input[type=text],textarea{width:100%;font:inherit;padding:11px 12px;border:2px s
 .pic{display:grid;grid-template-columns:repeat(10,.125in);width:max-content;border:1.5px solid var(--ink)} .pic div{width:.125in;height:.125in;border:.5px solid #cfcbbf} .pic .on{background:var(--ink);border-color:var(--ink)}
 .kt td,.kt th{font-size:10pt;padding:.05in .08in;vertical-align:top} .sheet .kt th{font-size:8.5pt}
 .env{border:3px dashed var(--a);border-radius:14px;padding:.12in;text-align:center;margin-top:.1in}
+.seg.col{flex-direction:column} .seg.col button{text-align:left;padding:10px 12px} .seg.col button+button{border-top:2px solid #c9d2dc}
+#cvname,#envname{overflow-wrap:anywhere}
+.lvlpill{align-self:flex-start;font-family:Oswald,Arial Narrow,sans-serif;font-weight:700;letter-spacing:.12em;font-size:8.5pt;text-transform:uppercase;border:2px solid var(--b);color:var(--b);border-radius:999px;padding:.035in .14in;margin:.02in 0 .06in} .lvlpill.ex{background:var(--b);color:#fff}
 .sheet table.lg{width:auto;margin:.04in auto 0} .lg th{font-size:8pt;letter-spacing:.02em;text-align:center;padding:.04in .03in;line-height:1.12;text-transform:none;font-weight:600;width:.6in} .lg td{height:.34in;width:.6in;padding:0} .lg td.nm{font-weight:700;font-size:11.5pt;padding:0 .1in;width:1.05in;background:var(--paper)} .lg td.nm.st{font-size:9pt;font-weight:600;line-height:1.1} .lg .sep{border-left:3.5px solid var(--ink)} .lg tr.tsep td{border-top:3.5px solid var(--ink)} .lg .x,.lg tr.tsep td.x{border:0;background:none} .lg td.x span{display:block;font-size:9pt;color:#555;text-align:center;line-height:1.3;padding-top:.06in}
 .lg.n5 td{height:.275in;width:.52in} .lg.n5 th{width:.52in;font-size:7.5pt} .lg.n5 td.nm{font-size:10.5pt} .lg.n5 td.nm.st{font-size:8.5pt}
 .goto{font-family:Inter,"Segoe UI",Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:0;font-size:9.5pt;color:#555}
@@ -55,12 +58,12 @@ input[type=text],textarea{width:100%;font:inherit;padding:11px 12px;border:2px s
 <header><h1>Gift Reveal Game Maker: Hard Mode</h1><p>For high school, college and adults. Real logic puzzles and a combination lock. Type it in, print it, hand over the envelope.</p></header>
 <div class="wrap">
  <div class="panel"><h2>1. Tell us about the gift</h2>
-  <label>Who is it for? <small>first name</small></label><input type="text" id="who" maxlength="18" placeholder="Bailey">
+  <label>Who is it for? <small>one name or several</small></label><input type="text" id="who" maxlength="60" placeholder="Bailey">
   <label>From <small>optional</small></label><input type="text" id="from" maxlength="24" placeholder="Mom and Dad">
   <label>The secret message <small>what they decode at the end, up to 60 characters</small></label><textarea id="msg" maxlength="60" placeholder="Look inside the dryer"></textarea>
   <div class="ideas" id="ideas"></div><div class="warn" id="warn"></div>
   <label>Occasion</label><div class="seg" id="occ"><button data-v="christmas" class="on">Christmas</button><button data-v="birthday">Birthday</button><button data-v="any">Any day</button></div>
-  <label>Difficulty</label><div class="seg" id="lvl"><button data-v="hard" class="on">Hard <small>high school</small></button><button data-v="expert">Expert <small>college and adults</small></button></div>
+  <label>Difficulty</label><div class="seg col" id="lvl"><button data-v="hard" class="on">Hard <small>high school</small></button><button data-v="expert">Expert <small>college and adults</small></button><button data-v="mixed">Mixed <small>a group of different ages</small></button></div>
   <label>Phone vault <small>prints a code they scan to open the vault</small></label><div class="seg" id="qr"><button data-v="1" class="on">On</button><button data-v="0">Off</button></div>
   <button class="go" id="print">Print my game</button><button class="go alt" id="shuf">Shuffle the puzzles</button><button class="go alt" id="next">Make another for the next person</button>
   <div class="tip" id="tip"></div></div>
@@ -2381,7 +2384,7 @@ const INAME={gift:'gift',bell:'bell',star:'star',ball:'ornament'};
 const STREETS={christmas:["Candy Cane Lane","Snowflake Street","Reindeer Road","Mistletoe Way","Gingerbread Row"],birthday:["Balloon Boulevard","Confetti Court","Candle Lane","Party Place","Streamer Street"],any:["Maple Street","Harbor Road","Sunset Lane","Garden Way","Orchard Row"]};
 const DEPOT={christmas:"the vault at the North Pole depot",birthday:"the vault at the Birthday Delivery Depot",any:"the vault at the Surprise Delivery Depot"};
 const DRV=["Ada","Ben","Cam","Dee","Eli"];
-const LV={hard:{n:4,k:3,giv:12,dep:4,pz:3,par:35,name:'Hard'},expert:{n:5,k:4,giv:9,dep:5,pz:4,par:60,name:'Expert'}};
+const LV={hard:{n:4,k:3,giv:12,dep:4,pz:3,par:35,name:'Hard',seq:['sc','sd','lg']},expert:{n:5,k:4,giv:9,dep:5,pz:4,par:60,name:'Expert',seq:['sc','no','sd','lg']},mixed:{n:5,k:3,giv:12,dep:4,pz:4,par:45,name:'Mixed',seq:['sc','sd','no','lg'],tier:{sc:'Hard',sd:'Hard',no:'Expert',lg:'Expert'}}};
 const ORD=['FIRST','SECOND','THIRD','FOURTH'];
 function perms(n){const o=[];const f=(a,m)=>{if(!m.length){o.push(a);return}for(let i=0;i<m.length;i++)f(a.concat(m[i]),m.filter((_,j)=>j!==i))};f([],[...Array(n).keys()]);return o}
 const PERMS={4:perms(4),5:perms(5)};
@@ -2482,49 +2485,53 @@ function build(){
  const key=who+'|'+ST.occ+'|'+ST.lvl+'|'+ST.nonce; let Z=CACHE[key];
  if(!Z){ for(let t=0;t<80&&!Z;t++){ const r=rng(hash(key+'|'+t));
    const sc=genScales(r,L.k); if(!sc) continue; const no=L.pz===4?genNono(r):null; if(L.pz===4&&!no) continue; const sd=genSudoku(r,L.giv,L.dep); if(!sd) continue; const lg=genLogic(r,L.n,STREETS[ST.occ]); if(!lg) continue;
-   const dig=[sc.ans].concat(no?[no.ans]:[],[sd.ans,lg.ans]); if(dig.every(d=>d===dig[0])) continue; Z={lg,sc,sd,no,dig} }
+   const dig=L.seq.map(k=>({sc,no,sd,lg})[k].ans); if(dig.every(d=>d===dig[0])) continue; Z={lg,sc,sd,no,dig} }
   CACHE={}; CACHE[key]=Z }
  if(!Z) return null;
  const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ', rev=ST.lvl==='expert', plain=rev?[...msg].reverse().join(''):msg; let j=0;
  const enc=[...plain].map(ch=>{ if(!/[A-Z]/.test(ch)) return {ch,p:1}; const k=j%Z.dig.length; j++; return {ch:A[(A.indexOf(ch)+Z.dig[k])%26],real:ch,k:k+1} });
  const coded=enc.map(e=>e.ch).join('');
- const nm=who.length>12?who.split(' ')[0].slice(0,12):who, plainNm=/^[A-Z][a-z]*$/.test(nm), PK={' ':'+','.':'.P',',':'.C','!':'.E','?':'.Q',"'":'.A','&':'.N'};
- const head='2/'+Z.dig.length+(rev?'R':'F')+ST.occ[0].toUpperCase()+'/'+coded.replace(/[ .,!?'&]/g,c=>PK[c])+'/'+hash('grv1|'+msg).toString(36).toUpperCase()+'/'+(plainNm?nm.toUpperCase():'');
+ const many=/[,&+\/]|\band\b/i.test(who), team=many||ST.lvl==='mixed';
+ const nm=team?'':(who.length>12?who.split(' ')[0].slice(0,12):who), plainNm=team||/^[A-Z][a-z]*$/.test(nm), PK={' ':'+','.':'.P',',':'.C','!':'.E','?':'.Q',"'":'.A','&':'.N'};
+ const head='2/'+Z.dig.length+(rev?'R':'F')+ST.occ[0].toUpperCase()+(team?'T':'')+'/'+coded.replace(/[ .,!?'&]/g,c=>PK[c])+'/'+hash('grv1|'+msg).toString(36).toUpperCase()+'/'+(plainNm?nm.toUpperCase():'');
  const segs=[[VAULT+'#','Byte'],[head,'Alphanumeric']].concat(plainNm?[]:[['_'+b64u(nm),'Byte']]), url=segs.map(s=>s[0]).join('');
- return Object.assign({who,from,msg,plain,rev,lvl:ST.lvl,L,enc,coded,url,segs},Z) }
+ const footWho=who.length<=34?'For '+who:(team?'For the team':'For '+who.slice(0,33)+'…');
+ return Object.assign({who,from,msg,plain,rev,lvl:ST.lvl,L,enc,coded,url,segs,team,many,footWho},Z) }
 let G;
-function sheet(n,title,inner,tag){const T=G.L.pz+2; return `<div class="sheet" data-pg="${tag?tag:n}"><div class="top"><span>${title}</span><b>${tag||('Page '+n+' of '+T)}</b></div>${inner}<div class="foot"><span>Gift Reveal Game · ${G.L.name} mode</span><span>${tag?'For the gift giver. Keep this page.':'For '+esc(G.who)}</span></div></div>`}
+function sheet(n,title,inner,tag){const T=G.L.pz+2; return `<div class="sheet" data-pg="${tag?tag:n}"><div class="top"><span>${title}</span><b>${tag||('Page '+n+' of '+T)}</b></div>${inner}<div class="foot"><span>Gift Reveal Game · ${G.L.name} mode</span><span>${tag?'For the gift giver. Keep this page.':esc(G.footWho)}</span></div></div>`}
 function render(){ document.body.className=ST.occ; G=build(); if(!G) return; const cs=getComputedStyle(document.body), c={a:cs.getPropertyValue('--a').trim(),b:cs.getPropertyValue('--b').trim(),g:cs.getPropertyValue('--g').trim(),ink:'#1d1d1b'};
  const L=G.L, N=G.dig.length, QR=ST.qr==='1', A='ABCDEFGHIJKLMNOPQRSTUVWXYZ', ico=k=>`<span class="ico" data-k="${k}">${IC[k](c)}</span>`, nw=['zero','one','two','three','four','five'];
  const ans=i=>`<div class="ans">${ORD[i-1]} DIGIT <i></i><span class="goto">Write it in box ${i} on the last page.</span></div>`;
- const P=[], lg=G.lg, sc=G.sc, sd=G.sd, no=G.no, iSc=1, iNo=no?2:0, iSd=no?3:2, iLg=N;
- P.push(sheet(1,`${L.name} mode · Locked delivery`,`<div class="kick">${L.name} mode · A locked delivery for</div><h3 style="font-size:44pt">${esc(G.who)}</h3>
-  <p style="font-size:13.5pt;margin-top:.12in">A surprise addressed to you is locked in <b>${DEPOT[ST.occ]}</b>. The night shift split the <b>${N}-digit combination</b> across ${nw[N]} departments, then scrambled the note that came with it.</p>
-  <div class="box" style="margin:.1in 0"><p style="margin:0 0 .05in"><b>Your mission:</b></p><p style="margin:.04in 0">1. Work through the ${nw[N]} puzzles in order. They get harder. Each one gives you <b>one digit</b>.</p><p style="margin:.04in 0">2. Write each digit in its box on the last page. Together they are your <b>COMBINATION</b>.</p><p style="margin:.04in 0">3. Open the vault and read the message.</p></div>
+ const P=[], PG={}, lg=G.lg, sc=G.sc, sd=G.sd, no=G.no, ix=k=>L.seq.indexOf(k)+1, iSc=ix('sc'), iNo=ix('no'), iSd=ix('sd'), iLg=ix('lg'), nmLen=G.who.length, TEAM=G.team, MIX=!!L.tier;
+ const pill=k=>MIX?`<span class="lvlpill ${L.tier[k]==='Expert'?'ex':''}" data-k="${k}">${L.tier[k]==='Expert'?'Expert level · college and adults':'Hard level · high school'}</span>`:'';
+ P.push(sheet(1,`${L.name} mode · Locked delivery`,`<div class="kick">${L.name} mode · A locked delivery for</div><h3 id="cvname" style="font-size:${nmLen<=12?44:nmLen<=18?36:nmLen<=28?28:nmLen<=42?23:19}pt">${esc(G.who)}</h3>
+  <p style="font-size:13.5pt;margin-top:.12in">A surprise addressed to ${TEAM?'all of you':'you'} is locked in <b>${DEPOT[ST.occ]}</b>. The night shift split the <b>${N}-digit combination</b> across ${nw[N]} departments, then scrambled the note that came with it.</p>
+  <div class="box" style="margin:.1in 0"><p style="margin:0 0 .05in"><b>Your mission:</b></p><p style="margin:.04in 0" id="m1">${MIX?`1. Split the four puzzles between you. Puzzles ${L.seq.map((k,i)=>L.tier[k]==='Hard'?i+1:0).filter(Boolean).join(' and ')} are <b>Hard level</b>. Puzzles ${L.seq.map((k,i)=>L.tier[k]==='Expert'?i+1:0).filter(Boolean).join(' and ')} are <b>Expert level</b>. Each one gives you <b>one digit</b>.`:TEAM?`1. Split the ${nw[N]} puzzles between you. They get harder as the numbers go up. Each one gives you <b>one digit</b>.`:`1. Work through the ${nw[N]} puzzles in order. They get harder. Each one gives you <b>one digit</b>.`}</p><p style="margin:.04in 0">2. Write each digit in its box on the last page. Together they are your <b>COMBINATION</b>.</p><p style="margin:.04in 0">3. Open the vault and read the message.</p></div>
   <p>Every puzzle has exactly one answer, and you can reason your way to it. No guessing needed. Bring a pencil and an eraser.</p>
-  <p><b>Playing as a team?</b> Split the puzzles between you. Each one stands on its own.</p>
+  <p id="teamp">${TEAM?'<b>You are a team.</b> Each puzzle stands on its own, so work on different ones at the same time and check each other\'s answers.':'<b>Playing as a team?</b> Split the puzzles between you. Each one stands on its own.'}</p>
   <div class="timer">START<span></span>FINISH<span></span><em>TARGET: ${L.par} MINUTES</em></div>
   <p>Stuck? Ask the person who gave you this envelope for a <b>hint card</b>. Every card you open adds 2 minutes to your time.</p>
   <div style="margin:.05in auto .03in;width:1.4in">${IC.gift(c)}</div>
   <p style="text-align:center;font-family:Playfair,Georgia,serif;font-style:italic;font-size:15pt;margin:.02in 0">${G.from?'With love from '+esc(G.from):'Good luck.'}</p>`));
- P.push(sheet(iSc+1,`Puzzle ${iSc} · The scales`,`<div class="kick">Puzzle ${iSc} of ${N} · Warm-up</div><h3>The scales</h3>
+ PG.sc=sheet(iSc+1,`Puzzle ${iSc} · The scales`,`<div class="kick">Puzzle ${iSc} of ${N} · Warm-up</div>${pill('sc')}<h3>The scales</h3>
   <p>Each kind of item has its own weight, and every weight is a whole number of pounds. Each scale shows the total for the items on it.</p>
   ${sc.M.map((row,e)=>`<div class="eq" data-tot="${sc.tot[e]}"><span class="lbl">SCALE ${e+1}</span>${row.map((n,i)=>Array(n).fill(ico(sc.ic[i]))).flat().join('<span class="pl">+</span>')}<span class="tot">= ${sc.tot[e]} lb</span></div>`).join('')}
-  <div class="box q" style="margin-top:.16in">How many pounds does one <b id="scq" data-k="${sc.ic[sc.tg]}">${INAME[sc.ic[sc.tg]]}</b> ${ico(sc.ic[sc.tg])} weigh?<br>${ans(iSc)}</div>`));
- if(no) P.push(sheet(iNo+1,`Puzzle ${iNo} · The label printer`,`<div class="kick">Puzzle ${iNo} of ${N} · Shade the grid</div><h3>The label printer</h3>
+  <div class="box q" style="margin-top:.16in">How many pounds does one <b id="scq" data-k="${sc.ic[sc.tg]}">${INAME[sc.ic[sc.tg]]}</b> ${ico(sc.ic[sc.tg])} weigh?<br>${ans(iSc)}</div>`);
+ if(no) PG.no=sheet(iNo+1,`Puzzle ${iNo} · The label printer`,`<div class="kick">Puzzle ${iNo} of ${N} · Shade the grid</div>${pill('no')}<h3>The label printer</h3>
   <p style="font-size:11.5pt">Shade squares to print the label. The numbers beside a row or above a column give the lengths of its shaded runs, in order, with at least one blank square between runs. So <b>2 1</b> means a run of two, a gap, then a single square. A <b>0</b> means the line stays blank.</p>
   <table class="nono"><tr><th></th>${no.C.map(cl=>`<th class="cc">${cl.join('<br>')}</th>`).join('')}</tr>${no.R.map((cl,y)=>`<tr class="${y===0?'t0 ':''}${y%5===4?'h5':''}"><th class="rc">${cl.join(' ')}</th>${[...Array(10)].map((_,x)=>`<td class="${x===0?'l0 ':''}${x%5===4?'v5':''}"></td>`).join('')}</tr>`).join('')}</table>
-  <div class="box q">The shaded squares show a number. Which number?<br>${ans(iNo)}</div>`));
- P.push(sheet(iSd+1,`Puzzle ${iSd} · The loading bay`,`<div class="kick">Puzzle ${iSd} of ${N} · Number grid</div><h3>The loading bay</h3>
+  <div class="box q">The shaded squares show a number. Which number?<br>${ans(iNo)}</div>`);
+ PG.sd=sheet(iSd+1,`Puzzle ${iSd} · The loading bay`,`<div class="kick">Puzzle ${iSd} of ${N} · Number grid</div>${pill('sd')}<h3>The loading bay</h3>
   <p>Fill in the grid so that every row, every column and every bay holds the numbers <b>1 to 6</b> once each. A bay is one of the six blocks with thick borders.</p>
   <div class="sdk">${sd.p.map((v,i)=>`<div class="${i%6===2?'br ':''}${Math.floor(i/6)%2===1&&i<30?'bb ':''}${i===sd.star?'st':''}">${v||''}</div>`).join('')}</div>
-  <div class="box q">What number goes in the <b>shaded gold square</b>? It is one of the last squares to fall, so expect to fill in most of the grid.<br>${ans(iSd)}</div>`));
+  <div class="box q">What number goes in the <b>shaded gold square</b>? It is one of the last squares to fall, so expect to fill in most of the grid.<br>${ans(iSd)}</div>`);
  const wl=lg.W.slice(0,-1).join(', ')+' and '+lg.W[lg.W.length-1];
- P.push(sheet(iLg+1,`Puzzle ${iLg} · The driver log`,`<div class="kick">Puzzle ${iLg} of ${N} · Logic · The last lock</div><h3>The driver log</h3>
+ PG.lg=sheet(iLg+1,`Puzzle ${iLg} · The driver log`,`<div class="kick">Puzzle ${iLg} of ${N} · Logic · The last lock</div>${pill('lg')}<h3>The driver log</h3>
   <p id="lgintro">${nw[L.n][0].toUpperCase()+nw[L.n].slice(1)} drivers each took one parcel to one street. The parcels weighed <b>${wl} lb</b>. No two drivers went to the same street, and no two parcels weighed the same.</p>
   <ol class="clues n${L.n}">${lg.clues.map(t=>`<li>${t}</li>`).join('')}</ol>
   <table class="lg n${L.n}"><tr><th class="x"></th>${lg.S.map((s,i)=>`<th class="${i?'':'sep'}">${s.replace(' ','<br>')}</th>`).join('')}${lg.W.map((w,i)=>`<th class="${i?'':'sep'}">${w} lb</th>`).join('')}</tr>${lg.D.map(d=>`<tr><td class="nm">${d}</td>${lg.S.map((s,i)=>`<td class="${i?'':'sep'}"></td>`).join('')}${lg.W.map((w,i)=>`<td class="${i?'':'sep'}"></td>`).join('')}</tr>`).join('')}${lg.S.map((s,k)=>`<tr class="${k?'':'tsep'}"><td class="nm st">${s}</td><td class="x" colspan="${L.n}">${k?'':'<span>Mark an X for anything a clue rules out<br>and a dot for anything you are sure of.</span>'}</td>${lg.W.map((w,i)=>`<td class="${i?'':'sep'}"></td>`).join('')}</tr>`).join('')}</table>
-  <div class="box q" style="margin-top:.1in">How many pounds did the parcel for <b id="lgq">${lg.S[lg.tg]}</b> weigh?<br>${ans(iLg)}</div>`));
+  <div class="box q" style="margin-top:.1in">How many pounds did the parcel for <b id="lgq">${lg.S[lg.tg]}</b> weigh?<br>${ans(iLg)}</div>`);
+ L.seq.forEach(k=>P.push(PG[k]));
  const words=G.plain.split(' '); let ei=0; const wh=words.map(w=>{ const h=`<div class="word">${[...w].map(()=>{const e=G.enc[ei++]; return e.p?`<div class="ltr p"><b>${esc(e.ch)}</b><u>0</u><i></i></div>`:`<div class="ltr"><b>${e.ch}</b><u>${e.k}</u><i></i></div>`}).join('')}</div>`; ei++; return h }).join('');
  const nl=G.msg.replace(/[^A-Z]/g,'').length;
  P.push(sheet(L.pz+2,'The vault',`<div class="vrow"><div><div class="kick">The last step</div><h3>Open the vault</h3>
@@ -2537,24 +2544,22 @@ function render(){ document.body.className=ST.occ; G=build(); if(!G) return; con
  /* giver pages */
  const big1=(()=>{ for(let d=0;d<L.n;d++) if(lg.ps[d]!==lg.tg) return `${lg.D[d]} drove to ${lg.S[lg.ps[d]]}.` })();
  const oth=sc.ic.map((k,i)=>i).filter(i=>i!==sc.tg)[0], oc=[...Array(36).keys()].filter(i=>!sd.p[i]&&i!==sd.star&&sd.pass[i]===1)[0];
- const firstL=G.enc.find(e=>!e.p), cards=[];
- cards.push([`Puzzle ${iSc} · Hint 1`,'Find two scales that share items. Take the smaller one away from the bigger one and see what is left over.'],[`Puzzle ${iSc} · Hint 2`,`One ${INAME[sc.ic[oth]]} weighs ${sc.v[oth]} lb.`]);
+ const firstL=G.enc.find(e=>!e.p), cards=[], CG={};
+ CG.sc=[[`Puzzle ${iSc} · Hint 1`,'Find two scales that share items. Take the smaller one away from the bigger one and see what is left over.'],[`Puzzle ${iSc} · Hint 2`,`One ${INAME[sc.ic[oth]]} weighs ${sc.v[oth]} lb.`]];
  if(no){ let br=0; no.R.forEach((cl,y)=>{ if(Math.max(...cl)>Math.max(...no.R[br])) br=y }); const xs=[...Array(10).keys()].filter(x=>no.g[br*10+x]).map(x=>x+1);
-  cards.push([`Puzzle ${iNo} · Hint 1`,'Start with the biggest numbers. A 6 in a line of 10 always covers the two middle squares, wherever it sits. Mark squares you know are blank with a dot.'],[`Puzzle ${iNo} · Hint 2`,`In row ${br+1}, the shaded squares are numbers ${xs.join(', ')} counting from the left.`]) }
- cards.push([`Puzzle ${iSd} · Hint 1`,'Pick an empty square and cross off every number already in its row, its column and its bay. Start with the squares that have the fewest choices left.'],[`Puzzle ${iSd} · Hint 2`,`Row ${Math.floor(oc/6)+1}, column ${oc%6+1} is a ${sd.sol[oc]}.`]);
- cards.push([`Puzzle ${iLg} · Hint 1`,'Draw an X in the grid for everything a clue rules out. When a row or column has one square left, that square is a yes.'],[`Puzzle ${iLg} · Hint 2`,`This one is true: ${big1}`]);
+  CG.no=[[`Puzzle ${iNo} · Hint 1`,'Start with the biggest numbers. A 6 in a line of 10 always covers the two middle squares, wherever it sits. Mark squares you know are blank with a dot.'],[`Puzzle ${iNo} · Hint 2`,`In row ${br+1}, the shaded squares are numbers ${xs.join(', ')} counting from the left.`]] }
+ CG.sd=[[`Puzzle ${iSd} · Hint 1`,'Pick an empty square and cross off every number already in its row, its column and its bay. Start with the squares that have the fewest choices left.'],[`Puzzle ${iSd} · Hint 2`,`Row ${Math.floor(oc/6)+1}, column ${oc%6+1} is a ${sd.sol[oc]}.`]];
+ CG.lg=[[`Puzzle ${iLg} · Hint 1`,'Draw an X in the grid for everything a clue rules out. When a row or column has one square left, that square is a yes.'],[`Puzzle ${iLg} · Hint 2`,`This one is true: ${big1}`]];
+ L.seq.forEach(k=>cards.push(...CG[k]));
  cards.push(['The vault · Hint 1','The small number under a coded letter says which digit to use. Go to that digit\'s row in the table, find the coded letter along the top, and read the letter below it.'],['The vault · Hint 2',`The first coded letter, ${firstL.ch}, is really ${firstL.real}.${G.rev?' Remember to read the finished message from right to left.':''}`]);
  P.push(sheet(0,'Hint cards · keep these',`<div class="kick">For the gift giver</div><h3 style="font-size:22pt">Hint cards</h3>
   <p style="font-size:10.5pt">Cut along the dashed lines and keep the cards. Hand one over only when they ask. Hint 1 is a nudge. Hint 2 gives away a fact. Each card adds 2 minutes to their time.</p>
   <div class="cards">${cards.map(([t,b])=>`<div class="cd"><span class="kick">${t} · +2 min</span>${b}</div>`).join('')}</div>
-  <div class="env"><div class="kick">Tape this to the envelope</div><div style="font-family:Playfair,Georgia,serif;font-weight:900;font-size:21pt;color:${c.b};margin:.02in 0">Locked. For ${esc(G.who)} only.</div><div style="font-size:11pt">${L.name} mode. Pencil and eraser required.</div></div>`,'Hint cards'));
+  <div class="env"><div class="kick">Tape this to the envelope</div><div style="font-family:Playfair,Georgia,serif;font-weight:900;font-size:${nmLen<=14?21:nmLen<=24?16:nmLen<=40?13:11}pt;line-height:1.15;color:${c.b};margin:.02in 0" id="envname">Locked. For ${esc(G.who)} only.</div><div style="font-size:11pt">${L.name} mode. Pencil and eraser required.</div></div>`,'Hint cards'));
  const real=G.enc.map(e=>e.p?e.ch:e.real).join('');
  P.push(sheet(0,'Answer key · keep this page',`<div class="kick">For your eyes only</div><h3 style="font-size:22pt">Answer key</h3>
   <table class="kt" style="margin-top:.08in"><tr><th>Puzzle</th><th>Digit</th><th>Solution</th></tr>
-  <tr><td>${iSc}. Scales</td><td class="mono" id="k${iSc}">${G.dig[iSc-1]}</td><td id="ksolsc">${sc.ic.map((k,i)=>`${INAME[k]} ${sc.v[i]} lb`).join(', ')}.</td></tr>
-  ${no?`<tr><td>${iNo}. Label printer</td><td class="mono" id="k${iNo}">${G.dig[iNo-1]}</td><td><div style="display:flex;gap:.14in;align-items:center"><div class="pic">${no.g.map(v=>`<div class="${v?'on':''}"></div>`).join('')}</div><span>The picture is a ${no.ans}. The dots at the sides are part of the puzzle.</span></div></td></tr>`:''}
-  <tr><td>${iSd}. Loading bay</td><td class="mono" id="k${iSd}">${G.dig[iSd-1]}</td><td><div style="display:flex;gap:.14in;align-items:center"><div class="mini">${sd.sol.map((v,i)=>`<div class="${i===sd.star?'st':sd.p[i]?'gv':''}">${v}</div>`).join('')}</div><span>The gold square is ${sd.ans}. Printed numbers are grey.</span></div></td></tr>
-  <tr><td>${iLg}. Driver log</td><td class="mono" id="k${iLg}">${G.dig[iLg-1]}</td><td id="ksollg">${lg.D.map((d,i)=>`${d}: ${lg.S[lg.ps[i]]}, ${lg.W[lg.pw[i]]} lb`).join('. ')}.</td></tr>
+  ${(()=>{const KR={sc:`<tr><td>${iSc}. Scales</td><td class="mono" id="k${iSc}">${G.dig[iSc-1]}</td><td id="ksolsc">${sc.ic.map((k,i)=>`${INAME[k]} ${sc.v[i]} lb`).join(', ')}.</td></tr>`,no:no?`<tr><td>${iNo}. Label printer</td><td class="mono" id="k${iNo}">${G.dig[iNo-1]}</td><td><div style="display:flex;gap:.14in;align-items:center"><div class="pic">${no.g.map(v=>`<div class="${v?'on':''}"></div>`).join('')}</div><span>The picture is a ${no.ans}. The dots at the sides are part of the puzzle.</span></div></td></tr>`:'',sd:`<tr><td>${iSd}. Loading bay</td><td class="mono" id="k${iSd}">${G.dig[iSd-1]}</td><td><div style="display:flex;gap:.14in;align-items:center"><div class="mini">${sd.sol.map((v,i)=>`<div class="${i===sd.star?'st':sd.p[i]?'gv':''}">${v}</div>`).join('')}</div><span>The gold square is ${sd.ans}. Printed numbers are grey.</span></div></td></tr>`,lg:`<tr><td>${iLg}. Driver log</td><td class="mono" id="k${iLg}">${G.dig[iLg-1]}</td><td id="ksollg">${lg.D.map((d,i)=>`${d}: ${lg.S[lg.ps[i]]}, ${lg.W[lg.pw[i]]} lb`).join('. ')}.</td></tr>`}; return L.seq.map(k=>KR[k]).join('')})()}
   <tr><td><b>Combination</b></td><td class="mono" id="kc" colspan="2">${G.dig.join(' - ')}</td></tr></table>
   <div class="box" style="margin-top:.1in;padding:.1in .14in"><b>The message:</b> <span class="mono" style="font-size:13pt" id="kmsg">${esc(G.msg)}</span></div>
   <p style="font-size:10pt;margin-top:.08in"><b>Vault check.</b> Coded: <span class="mono" id="kcoded">${esc(G.coded)}</span><br>Decoded${G.rev?', before reading it right to left':''}: <span class="mono" id="kreal">${esc(real)}</span></p>
